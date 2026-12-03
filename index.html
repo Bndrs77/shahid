@@ -416,7 +416,7 @@ select.hin{width:200px}
   PRE["8-0"]=Object.assign({},PRE["8-0"]||{},{tpl:"behavior"});
   PRE["4-3"]=Object.assign({},PRE["4-3"]||{},{tpl:"prepost"});
   PRE["10-0"]=Object.assign({},PRE["10-0"]||{},{tpl:"diag"});
-  var SEEDV=4;
+  var SEEDV=5;
   var TERMS=["الفصل الدراسي الأول","الفصل الدراسي الثاني"];
   var YEARS=[];(function(){var D="٠١٢٣٤٥٦٧٨٩";function a(x){return String(x).replace(/\d/g,function(c){return D[+c]})}for(var y=1446;y<=1453;y++)YEARS.push(a(y)+"–"+a(y+1)+"هـ")})();
   var AR="٠١٢٣٤٥٦٧٨٩";
@@ -746,7 +746,11 @@ select.hin{width:200px}
   var AUTO={contact:{},strat:{}};
   CONTACT.forEach(function(c){if(c[1])AUTO.contact[c[0]]={t:c[1],d:c[2]}});
   STRAT.forEach(function(c){if(c[1])AUTO.strat[c[0]]={t:c[1],d:c[2]}});
-  TPL.contact={name:"استمارة اجتماع المعلم مع ولي الأمر",generic:1,rows:[[{k:"ctype",label:"نوع التواصل",kind:"sel",opts:CONTACT.map(function(c){return c[0]})}]]};
+  TPL.contact={name:"استمارة اجتماع المعلم مع ولي الأمر",generic:1,gimg:2,rows:[
+    [{k:"ctype",label:"نوع التواصل",kind:"sel",opts:CONTACT.map(function(c){return c[0]})},bd("mdate","تاريخ الاجتماع"),{k:"reason",label:"سبب الاجتماع",kind:"sel",opts:["متابعة المستوى الدراسي","متابعة السلوك والانضباط","متابعة الغياب والتأخر","مناقشة الخطة العلاجية","الإشادة بتميز الطالب","متابعة الواجبات والمشاركة","أخرى"]}],
+    [{k:"student",label:"اسم الطالب",kind:"text"},{k:"grade",label:"الصف / الفصل",kind:"text"},{k:"parent",label:"اسم ولي الأمر",kind:"text"}],
+    [{k:"discuss",label:"ما تمت مناقشته",kind:"list",dv:"مستوى الطالب الدراسي في المقرر.\nجوانب القوة وجوانب التحسين.\nأسباب الملاحظات وسبل معالجتها."},{k:"agreed",label:"ما تم الاتفاق عليه",kind:"list",dv:"متابعة الطالب في المنزل وأداء الواجبات.\nتواصل مستمر لمتابعة تقدم الطالب.\nتعزيز الطالب عند تحسن مستواه."}]
+  ]};
   TPL.strat={name:"تقرير استخدام استراتيجية التدريس",rows:[[{k:"stype",label:"نوع التقرير",kind:"sel",opts:STRAT.map(function(c){return c[0]})},bt("subject","المادة","subject"),bd("date","التاريخ")],[{k:"rtitle",label:"عنوان التقرير",kind:"text"}],[{k:"rdesc",label:"وصف التقرير",kind:"area"}]]};
   TPL.devices={name:"تقرير دمج التقنية في التدريس",mod:"devices",generic:1};
   TPL.remedial={name:"الخطة العلاجية للطلاب منخفضي التحصيل",mod:"remedial"};
@@ -823,6 +827,22 @@ select.hin{width:200px}
     [{k:"proc",label:"الإجراءات المبنية على نتائج التشخيص",kind:"list",dv:"تصنيف الطلاب في مجموعات وفق مستوياتهم.\nبناء خطة علاجية للطلاب غير المتمكنين ومتابعة تقدمهم.\nتقديم أنشطة إثرائية للطلاب المتقنين.\nإطلاع أولياء الأمور على نتائج أبنائهم."}],
     [{kind:"images",n:2}]
   ]};
+
+  /* v5: waiting log, daily supervision log, lesson preparation */
+  TPL.wait={name:"سجل حصص الانتظار",generic:1,gimg:2,rows:[[{k:"log",label:"سجل حصص الانتظار المنفذة",kind:"grid",cols:["التاريخ","اليوم","الحصة","الفصل","ما تم تنفيذه","ملاحظات"],req:[0,2,3],hint:"أضف صفًا لكل حصة انتظار نفذتها.",dv:[]}]]};
+  TPL.duty={name:"سجل المتابعة والإشراف اليومي",generic:1,gimg:2,rows:[[{k:"log",label:"سجل أيام الإشراف والمتابعة",kind:"grid",cols:["التاريخ","اليوم","موقع الإشراف","الفترة","الملاحظات والإجراءات"],req:[0,2],hint:"أضف صفًا لكل يوم إشراف أو مناوبة.",dv:[]}]]};
+  TPL.prep={name:"نموذج تحضير درس",rows:[
+    [bt("subject","المادة","subject"),{k:"grade",label:"الصف",kind:"text",dv:"الصف الرابع الابتدائي"},bd("date","تاريخ التنفيذ")],
+    [{k:"topic",label:"عنوان الدرس",kind:"text",dv:"إنشاء مستند نصي وتنسيقه"},{k:"unit",label:"الوحدة",kind:"text"}],
+    [{k:"goals",label:"أهداف الدرس",kind:"list",dv:"أن ينشئ الطالب مستندًا جديدًا.\nأن يكتب نصًا ويحفظه باسم مناسب.\nأن ينسق النص (الخط وحجمه ولونه).\nأن يلتزم بالجلسة الصحيحة أمام الحاسب."},{k:"warm",label:"التهيئة والتمهيد",kind:"area",dv:"عرض مستندين أحدهما منسق والآخر غير منسق، وسؤال الطلاب: أيهما أوضح وأجمل؟ ولماذا؟ للوصول إلى أهمية تنسيق النصوص."}],
+    [{k:"strat",label:"استراتيجيات التدريس",kind:"list",dv:"النمذجة والعرض العملي.\nالتعلم التعاوني.\nالتعلم بالممارسة."},{k:"tools",label:"الوسائل والتقنيات",kind:"list",dv:"أجهزة الحاسب بمعمل المدرسة.\nبرنامج Microsoft Word.\nالسبورة الذكية وعرض تقديمي.\nورقة عمل."}],
+    [{k:"steps",label:"إجراءات التدريس",kind:"list",dv:"شرح خطوات إنشاء المستند وحفظه بالنمذجة.\nتطبيق الطلاب في مجموعات ثنائية.\nكتابة فقرة قصيرة وتنسيقها.\nالمتابعة والتغذية الراجعة الفورية."},{k:"eval",label:"التقويم",kind:"list",dv:"ملاحظة الأداء أثناء التطبيق العملي.\nأسئلة شفهية حول خطوات التنسيق.\nتقويم مستند الطالب بقائمة رصد."}],
+    [{k:"hw",label:"الواجب",kind:"area",dv:"إنشاء مستند يتضمن فقرة عن «وطني» وتنسيقها، وحفظها في مجلد باسم الطالب."}]
+  ]};
+  PRE["2-3"]=Object.assign({},PRE["2-3"]||{},{nodate:1});
+  PRE["0-0"]=Object.assign({},PRE["0-0"]||{},{tpl:"wait"});
+  PRE["0-3"]=Object.assign({},PRE["0-3"]||{},{tpl:"duty"});
+  PRE["5-2"]=Object.assign({},PRE["5-2"]||{},{tpl:"prep"});
   var TPL_OPTS=Object.keys(TPL).map(function(k){return '<option value="'+k+'">'+esc(TPL[k].name)+'</option>'}).join("");
 
 
@@ -959,7 +979,7 @@ select.hin{width:200px}
   function gPaged(d){var tid=tplOf(d.pk),T=TPL[tid]||TPL.none;return !T.mod&&!MULTI[tid]&&(!T.rows||T.generic)&&!(PRE[d.pk]||{}).noatt}
   function gImgs(d){return filesOf(d).filter(function(f){return /^image\//.test(f.type||"")})}
   function gPer(d){return d.bigimg?2:6}
-  function gFirst(d){if(d.bigimg)return 0;var L=0;String(d.desc||"").split("\n").forEach(function(x){L+=Math.max(1,Math.ceil(x.length/92))});if(d.link&&String(d.link).trim())L+=3;var r=Math.floor((1123-575-L*28)/186);return Math.max(1,Math.min(2,r))*2}
+  function gFirst(d){if(d.bigimg)return 0;var T0=TPL[tplOf(d.pk)];if(T0&&T0.gimg)return T0.gimg;var L=0;String(d.desc||"").split("\n").forEach(function(x){L+=Math.max(1,Math.ceil(x.length/92))});if(d.link&&String(d.link).trim())L+=3;var r=Math.floor((1123-575-L*28)/186);return Math.max(1,Math.min(2,r))*2}
   function galleryBody(d,g){
     var pg=gPer(d),st=gFirst(d)+(g-1)*pg,imgs=gImgs(d).slice(st,st+pg),h='<div class="rp-row c2">';
     imgs.forEach(function(f,i){h+='<div class="rp-imgw"><span class="rp-l">المرفق '+ar(st+i+1)+'</span><div class="rp-img"'+(d.bigimg?' style="height:600px"':'')+'><img alt="" src="'+BU(f.id)+'"></div></div>'});
@@ -982,6 +1002,10 @@ select.hin{width:200px}
   }
   function repHeader(){return '<header class="hdr"><div class="hdr-r">المملكة العربية السعودية<br>وزارة التعليم<br>'+esc(prof("edu"))+'<br>'+esc(prof("school"))+'</div><div class="hdr-c"><img class="moe" alt="" src="'+LOGO_R+'"></div><div class="hdr-l">العام الدراسي '+esc(prof("year"))+'<br>'+esc(prof("term"))+'</div></header>'}
   function sigsFor(tid,d){
+    if(tid==="contact"){
+      var fc0=F(d);
+      return '<div class="rp-sigs s3"><div class="rp-sig">ولي الأمر / '+esc(fc0.parent||"")+'</div><div class="rp-sig">المعلم / '+esc(prof("teacher"))+'</div><div class="rp-sig">مدير المدرسة / '+esc(prof("principal"))+'</div></div>';
+    }
     if(tid==="swap"){
       var f=F(d),pr=(Array.isArray(f.pairs)?f.pairs:[]),vis=prof("teacher"),host=pr.map(function(r){return r.b}).filter(Boolean).join("، ");
       return '<div class="rp-sigs s3"><div class="rp-sig">اسم وتوقيع المعلم المزار<br>'+esc(host)+'</div><div class="rp-sig">اسم وتوقيع المعلم الزائر<br>'+esc(vis)+'</div><div class="rp-sig">اسم وتوقيع مدير المدرسة<br>'+esc(prof("principal"))+'</div></div>';
