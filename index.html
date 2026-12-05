@@ -372,7 +372,7 @@ select.hin{width:200px}
   <main class="wrap"><div id="banner"></div><div id="pages"></div></main>
   <input class="file-in" type="file" id="rep-file" accept="image/*,.heic,.heif,application/pdf,video/mp4,video/webm">
   <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-label="معاينة التقرير">
-    <div class="ov-bar"><b id="ov-title"></b><span class="ov-acts"><label class="ov-filter" id="ov-filter-w" hidden><span>العرض</span><select id="ov-filter"><option value="all">كل الشواهد</option><option value="filled">المعبأة فقط</option><option value="todo">الناقصة فقط</option></select></label><span class="up-msg" id="ov-msg" role="status"></span><button class="btn fill" type="button" id="ov-pdf">تنزيل PDF</button><button class="btn" type="button" id="ov-print">طباعة</button><button class="btn" type="button" id="ov-close">إغلاق</button></span></div>
+    <div class="ov-bar"><b id="ov-title"></b><span class="ov-acts"><label class="ov-filter" id="ov-filter-w" hidden><span>العرض</span><select id="ov-filter"><option value="all">كل الشواهد</option><option value="filled">المعبأة فقط</option><option value="todo">الناقصة فقط</option></select></label><span class="up-msg" id="ov-msg" role="status"></span><button class="btn fill" type="button" id="ov-pdf">تنزيل PDF</button><button class="btn" type="button" id="ov-date" hidden>إخفاء التاريخ</button><button class="btn" type="button" id="ov-print">طباعة</button><button class="btn" type="button" id="ov-close">إغلاق</button></span></div>
     <div class="ov-scroll"><div id="ov-sum" hidden></div><div id="ov-stage"><div id="ov-rep"></div></div><div id="ov-full" hidden></div></div>
   </div>
 </div>
@@ -581,8 +581,8 @@ select.hin{width:200px}
       +'<label class="fld wide"><span>رابط الشاهد (اختياري)</span><input type="url" class="ltr" data-f="link" id="l-'+key+'" placeholder="https://" autocomplete="off"></label>'
       +'</div>'
       +'<div class="files tplbox" data-tplbox hidden></div>'
-      +(pre.noatt?'<div class="up-row" style="margin-top:12px"><button class="btn" type="button" data-prev="'+key+'">معاينة التقرير</button></div>'
-       :'<div class="files"><div class="files-t">'+esc(pre.attLabel||"المرفقات")+'</div><div class="file-list" data-files></div><div class="up-row"><input class="file-in" type="file" multiple accept="image/*,.heic,.heif,application/pdf,video/mp4,video/webm" id="f-'+key+'" data-up="'+key+'"><button class="btn fill up" type="button" data-pick="'+key+'">إرفاق ملف</button><button class="btn" type="button" data-prev="'+key+'">معاينة التقرير</button><span class="up-msg" data-upmsg>صور أو ملفات PDF حتى ٢٠ ميجابايت</span></div></div>')
+      +(pre.noatt?'<div class="up-row" style="margin-top:12px"><button class="btn" type="button" data-prev="'+key+'">معاينة التقرير</button><button class="btn" type="button" data-nodate="'+key+'" aria-pressed="false">إخفاء التاريخ من التقرير</button></div>'
+       :'<div class="files"><div class="files-t">'+esc(pre.attLabel||"المرفقات")+'</div><div class="file-list" data-files></div><div class="up-row"><input class="file-in" type="file" multiple accept="image/*,.heic,.heif,application/pdf,video/mp4,video/webm" id="f-'+key+'" data-up="'+key+'"><button class="btn fill up" type="button" data-pick="'+key+'">إرفاق ملف</button><button class="btn" type="button" data-prev="'+key+'">معاينة التقرير</button><button class="btn" type="button" data-nodate="'+key+'" aria-pressed="false">إخفاء التاريخ من التقرير</button><span class="up-msg" data-upmsg>صور أو ملفات PDF حتى ٢٠ ميجابايت</span></div></div>')
       +'</section>';
   }
 
@@ -612,6 +612,7 @@ select.hin{width:200px}
     return '<div class="fchip"><a class="thumb" href="'+url+'" target="_blank" rel="noopener" title="معاينة">'+(img?'<img alt="" loading="lazy" src="'+url+'">':ty)+'</a><div class="meta"><span class="nm" title="'+esc(f.name)+'">'+esc(f.name)+'</span><span class="ft">'+ty+(f.size?" · "+fsize(f.size):"")+'</span><span class="acts"><a class="mini" href="'+url+'" target="_blank" rel="noopener">معاينة</a>'+(canWrite?'<button class="mini" type="button" data-fx="rp" '+at+'>استبدال</button><button class="mini danger" type="button" data-fx="rm" '+at+'>إزالة</button>':'')+'</span></div></div>';
   }
   function paintEvidence(key){
+    try{setTimeout(function(){ndPaint(key)},0)}catch(e){}
     var el=$('[data-ek="'+key+'"]');if(!el)return;
     var d=evDoc(key);
     $$("[data-f]",el).forEach(function(inp){
@@ -975,7 +976,7 @@ select.hin{width:200px}
       var P2=(Array.isArray(v)&&v.length?v:[{a:"",b:""}]);
       return '<div class="rp-card" style="padding-bottom:8px">'+lblOf(b)+'<table><thead><tr><th class="c" style="width:48px">م</th><th>'+esc(b.c1)+'</th><th>'+esc(b.c2)+'</th>'+(b.c3?'<th>'+esc(b.c3)+'</th>':'')+'</tr></thead><tbody>'+P2.map(function(r,i){return '<tr><td class="c">'+ar(i+1)+'</td><td>'+esc(prof("teacher"))+'</td><td>'+(esc(r.b)||'<span class="rp-todo">بحاجة إلى استكمال</span>')+'</td>'+(b.c3?'<td>'+(esc(r.c)||'<span class="rp-todo">بحاجة إلى استكمال</span>')+'</td>':'')+'</tr>'}).join("")+'</tbody></table></div>';
     }
-    if(b.kind==="text"||b.kind==="date"||b.kind==="sel"){var s=esc(b.kind==="date"?fmtDate(v):v||"");return '<div class="rp-box">'+lblOf(b)+(s.trim()?s:todo())+'</div>'}
+    if(b.kind==="date"&&ND)return "";if(b.kind==="text"||b.kind==="date"||b.kind==="sel"){var s=esc(b.kind==="date"?fmtDate(v):v||"");return '<div class="rp-box">'+lblOf(b)+(s.trim()?s:todo())+'</div>'}
     if(b.kind==="area")return '<div class="rp-card">'+lblOf(b)+(v&&String(v).trim()?'<div style="white-space:pre-wrap;line-height:1.95">'+esc(v)+'</div>':todo())+'</div>';
     var L=lines(v);
     if(b.kind==="list")return '<div class="rp-card">'+lblOf(b)+(L.length?'<ol>'+L.map(function(t,i){return '<li>'+ar(i+1)+'. '+esc(t)+'</li>'}).join("")+'</ol>':todo())+'</div>';
@@ -984,7 +985,7 @@ select.hin{width:200px}
   }
   function repTitle(key){var t=tplOf(key);if(t!=="none")return TPL[t].name;var p=key.split("-");return "شاهد: "+ITEMS[+p[0]][3][+p[1]]}
   function gbox(l,v){var s=esc(v||"");return '<div class="rp-box"><span class="rp-l">'+l+'</span>'+(s.trim()?s:todo())+'</div>'}
-  var GP=0;
+  var GP=0,ND=false;
   function hasImgBlk(T){return !!(T&&T.rows&&T.rows.some(function(r){return r.some(function(x){return x.kind==="images"})}))}
   function gPaged(d){var tid=tplOf(d.pk),T=TPL[tid]||TPL.none;if(d.bigimg&&!T.mod&&!MULTI[tid]&&hasImgBlk(T))return true;return !T.mod&&!MULTI[tid]&&(!T.rows||T.generic)&&!(PRE[d.pk]||{}).noatt}
   function gImgs(d){return filesOf(d).filter(function(f){return /^image\//.test(f.type||"")})}
@@ -998,7 +999,7 @@ select.hin{width:200px}
   function genericBody(d){
     if(GP)return galleryBody(d,GP);
     var pre=PRE[d.pk]||{},all=filesOf(d),imgs=all.filter(function(f){return /^image\//.test(f.type||"")}),others=all.filter(function(f){return !/^image\//.test(f.type||"")});
-    var h=pre.nodate?'<div class="rp-row c2">'+gbox("نوع الشاهد",typeText(d))+gbox("المادة",prof("subject"))+'</div>':'<div class="rp-row c3">'+gbox("نوع الشاهد",typeText(d))+gbox("تاريخ الشاهد",d.date?fmtDate(d.date):"")+gbox("المادة",prof("subject"))+'</div>';
+    var h=(pre.nodate||ND)?'<div class="rp-row c2">'+gbox("نوع الشاهد",typeText(d))+gbox("المادة",prof("subject"))+'</div>':'<div class="rp-row c3">'+gbox("نوع الشاهد",typeText(d))+gbox("تاريخ الشاهد",d.date?fmtDate(d.date):"")+gbox("المادة",prof("subject"))+'</div>';
     h+='<div class="rp-row c1">'+gbox("عنوان الشاهد",d.title)+'</div>';
     h+='<div class="rp-row c1"><div class="rp-card"><span class="rp-l">وصف الشاهد</span>'+(d.desc&&d.desc.trim()?'<div style="white-space:pre-wrap;line-height:1.95">'+esc(d.desc)+'</div>':todo())+'</div></div>';
     if(d.link&&d.link.trim())h+='<div class="rp-row c1"><div class="rp-card"><span class="rp-l">رابط الشاهد</span><div style="direction:ltr;text-align:left;word-break:break-all">'+esc(d.link)+'</div></div></div>';
@@ -1024,21 +1025,26 @@ select.hin{width:200px}
   }
   function repHtml(key){
     if(key==="intro"||key==="outro")return textPage(key);
-    var pr=key.split("#"),base=pr[0],sfx=pr[1],d=evDoc(base),tid=tplOf(base),T=TPL[tid]||TPL.none,p=base.split("-"),body="",title=repTitle(base),info="",sg="",sv=RI,gv=GP;
+    var pr=key.split("#"),base=pr[0],sfx=pr[1],d=evDoc(base),tid=tplOf(base),T=TPL[tid]||TPL.none,p=base.split("-"),body="",title=repTitle(base),info="",sg="",sv=RI,gv=GP;ND=!!d.nodate;
     try{
       RI=(MULTI[tid]&&/^\d+$/.test(sfx||""))?+sfx:null;GP=/^g\d+$/.test(sfx||"")?+sfx.slice(1):0;if(GP)title+=" (تابع المرفقات)";
       if(T.mod){var r=MOD[T.mod].report(base,d,sfx);body=r.after?genericBody(d)+r.body:r.body;if(r.title)title=r.title;info=r.info||""}
-      else if(GP){body=galleryBody(d,GP)}else{var rowsHtml=T.rows?T.rows.map(function(row){return '<div class="rp-row c'+Math.min(row.length,3)+'">'+row.map(function(b){return blk(d,b)}).join("")+'</div>'}).join(""):"";body=T.rows?rowsHtml+(T.generic?genericBody(d):(T.rows.some(function(r){return r.some(function(x){return x.kind==="images"})})?"":rimgs(filesOf(d),"صورة توثيقية"))):genericBody(d)}
+      else if(GP){body=galleryBody(d,GP)}else{var rowsHtml=T.rows?T.rows.map(function(row){row=row.filter(function(b){return !(ND&&b.kind==="date")});if(!row.length)return "";return '<div class="rp-row c'+Math.min(row.length,3)+'">'+row.map(function(b){return blk(d,b)}).join("")+'</div>'}).join(""):"";body=T.rows?rowsHtml+(T.generic?genericBody(d):(T.rows.some(function(r){return r.some(function(x){return x.kind==="images"})})?"":rimgs(filesOf(d),"صورة توثيقية"))):genericBody(d)}
       sg=sigsFor(tid,d);
     }finally{RI=sv;GP=gv}
     return '<div class="rp"><img class="rp-wm" alt="" src="'+WM_R+'">'+repHeader()+'<div class="pill-row"><div class="pill">'+esc(title)+'</div></div><div class="rp-body">'+body+'</div>'+sg
       +'<div class="rp-foot">'+esc(prof("term"))+' · العام الدراسي '+esc(prof("year"))+'<br>البند '+ar(+p[0]+1)+': '+esc(ITEMS[+p[0]][0])+' · '+esc(ITEMS[+p[0]][3][+p[1]])+(info?' · '+info:'')+'</div></div>';
   }
 
-  var ovKey=null,ovMode="single",ovKeys=[];
+  var ovKey=null,ovMode="single",ovKeys=[],ovOpen=null;
+  function ndText(d){return d&&d.nodate?"إظهار التاريخ":"إخفاء التاريخ"}
+  function ndOv(base){var b=$("#ov-date");if(!b)return;if(!base||base==="intro"||base==="outro"){b.hidden=true;b.dataset.k="";return}b.hidden=false;b.dataset.k=base;b.textContent=ndText(evDoc(base));b.setAttribute("aria-pressed",String(!!evDoc(base).nodate))}
+  function ndPaint(key){var el=$('[data-ek="'+key+'"]');if(!el)return;var d=evDoc(key);$$("[data-nodate]",el).forEach(function(b){b.textContent=d.nodate?"إظهار التاريخ في التقرير":"إخفاء التاريخ من التقرير";b.setAttribute("aria-pressed",String(!!d.nodate))})}
+  function ndToggle(key){var d=evDoc(key);if(d.nodate)delete d.nodate;else d.nodate=1;schedule("evidence/"+key,function(){return evDoc(key)});ndPaint(key);if(!$("#ov").hidden&&ovOpen&&ovOpen.split("#")[0]===key)openPreview(ovOpen)}
+  document.addEventListener("click",function(e){var b=e.target.closest("[data-nodate]");if(b){ndToggle(b.dataset.nodate);return}if(e.target.id==="ov-date"&&e.target.dataset.k){ndToggle(e.target.dataset.k)}});
   function fit(){var rep=$("#ov-rep"),st=$("#ov-stage"),sc=Math.min(window.innerWidth-32,794)/794;rep.style.transform="scale("+sc+")";st.style.width=Math.round(794*sc)+"px";st.style.height=Math.round(rep.offsetHeight*sc)+"px"}
   function openPreview(key){
-    var base=key.split("#")[0];
+    var base=key.split("#")[0];ovOpen=key;ndOv(base);
     if(key.indexOf("#")<0){
       var tid=tplOf(base);
       if(MULTI[tid]){var dd=evDoc(base);F(dd);key=base+"#"+(dd.ri|0)}
@@ -1140,7 +1146,7 @@ select.hin{width:200px}
     $$("#ov-full img").forEach(function(im){if(!im.complete)im.addEventListener("load",fitFull)});
   }
   function openFull(){
-    ovMode="full";ovKey=null;
+    ovMode="full";ovKey=null;ovOpen=null;ndOv(null);
     $("#ov-title").textContent="معاينة الملف كامل";$("#ov-msg").textContent="";
     $("#ov-stage").hidden=true;$("#ov-sum").hidden=false;$("#ov-full").hidden=false;$("#ov-filter-w").hidden=false;$("#ov-filter").value="all";
     $("#ov").hidden=false;document.body.style.overflow="hidden";
